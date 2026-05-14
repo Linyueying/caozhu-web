@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { Activity, AIMode } from '../types';
-import { generateLiteraryContent } from '../services/geminiService';
+import { generateLiteraryContent } from '../services/deepseekService';
 import { ArrowLeft, Calendar, MapPin, Share2, Sparkles, Loader2, FileText, List, Check, X, Copy, Tag } from 'lucide-react';
 
 interface ActivityDetailProps {

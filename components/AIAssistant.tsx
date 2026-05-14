@@ -1,7 +1,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { AIMode } from '../types';
-import { generateLiteraryContent } from '../services/geminiService';
+import { generateLiteraryContent } from '../services/deepseekService';
 import { Sparkles, FileText, List, Feather, Loader2, X, Wand2, BrainCircuit } from 'lucide-react';
 
 interface AIAssistantProps {

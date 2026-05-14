@@ -1,7 +1,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { AIMode } from '../types';
-import { generateLiteraryContent } from '../services/geminiService';
+import { generateLiteraryContent } from '../services/deepseekService';
 import { Sparkles, FileText, CalendarHeart, Loader2, Wand2, X, BrainCircuit } from 'lucide-react';
 
 const MOOD_PROMPTS = [
