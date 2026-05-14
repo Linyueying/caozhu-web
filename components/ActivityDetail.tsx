@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { Activity, AIMode } from '../types';
-import { generateLiteraryContent } from '../services/geminiService';
+import { generateLiteraryContent } from '../services/deepseekService';
 import { ArrowLeft, Calendar, MapPin, Share2, Sparkles, Loader2, FileText, List, Check, X, Copy, Tag } from 'lucide-react';
 
 interface ActivityDetailProps {
@@ -79,7 +79,7 @@ export const ActivityDetail: React.FC<ActivityDetailProps> = ({ activity, onBack
             setAiResult(chunk);
         });
       } catch (error) {
-        setAiResult("AI 连接似乎断开了，请稍后再试。");
+        setAiResult(error instanceof Error ? error.message : "AI 连接似乎断开了，请稍后再试。");
       } finally {
         setIsAiLoading(false);
       }

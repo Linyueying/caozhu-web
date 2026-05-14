@@ -1,7 +1,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { AIMode } from '../types';
-import { generateLiteraryContent } from '../services/geminiService';
+import { generateLiteraryContent } from '../services/deepseekService';
 import { Sparkles, FileText, CalendarHeart, Loader2, Wand2, X, BrainCircuit } from 'lucide-react';
 
 const MOOD_PROMPTS = [
@@ -109,7 +109,7 @@ export const AIWritingLab: React.FC = () => {
         setResult(chunk);
       });
     } catch (error) {
-      setResult("抱歉，AI 助手遇到了一点小问题，请稍后重试。");
+      setResult(error instanceof Error ? error.message : "抱歉，AI 助手遇到了一点小问题，请稍后重试。");
     } finally {
       setIsLoading(false);
     }

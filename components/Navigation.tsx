@@ -30,12 +30,18 @@ export const Navigation: React.FC<NavigationProps> = ({ currentView, onChangeVie
 
   const handleNavClick = (view: View | 'JOIN') => {
     if (view === 'JOIN') {
-      // If scrolling to join, close menu and scroll
+      // If scrolling to join from another route, return home first so the section exists.
       setIsMobileMenuOpen(false);
-      const joinSection = document.getElementById('join-us');
-      if (joinSection) {
-        joinSection.scrollIntoView({ behavior: 'smooth' });
+      if (currentView !== View.HOME) {
+        onChangeView(View.HOME);
       }
+
+      setTimeout(() => {
+        const joinSection = document.getElementById('join-us');
+        if (joinSection) {
+          joinSection.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 0);
     } else {
       onChangeView(view as View);
       setIsMobileMenuOpen(false);
