@@ -1,5 +1,5 @@
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { View, LiteraryWork, Activity } from './types';
 import { Navigation } from './components/Navigation';
 import { Hero } from './components/Hero';
@@ -12,30 +12,142 @@ import { InkCursor } from './components/InkCursor';
 import { DailyVerse } from './components/DailyVerse';
 import { ReadingRoom } from './components/ReadingRoom';
 import { Users, ArrowUpRight, X, MessageCircle } from 'lucide-react';
+import { ACTIVITIES, FEATURED_WORKS } from './constants';
+
+
+type AppRoute =
+  | { view: View.HOME }
+  | { view: View.WORKS }
+  | { view: View.ACTIVITIES }
+  | { view: View.READING; workId: string }
+  | { view: View.ACTIVITY_DETAIL; activityId: string };
+
+const ROUTE_SEGMENTS = ['works', 'activities'];
+
+const getPathSegments = () => window.location.pathname.split('/').filter(Boolean);
+
+const getRouteStartIndex = (segments: string[]) => segments.findIndex((segment) => ROUTE_SEGMENTS.includes(segment));
+
+const getAppBasePath = () => {
+  const { pathname } = window.location;
+  const segments = getPathSegments();
+  const routeStartIndex = getRouteStartIndex(segments);
+
+  if (routeStartIndex >= 0) {
+    const baseSegments = segments.slice(0, routeStartIndex);
+    return `/${baseSegments.join('/')}${baseSegments.length ? '/' : ''}`;
+  }
+
+  return pathname.endsWith('/') ? pathname : pathname.replace(/\/[^/]*$/, '/');
+};
+
+
+const consumeRedirectedRoute = () => {
+  const params = new URLSearchParams(window.location.search);
+  const redirectedRoute = params.get('spa-route');
+  if (!redirectedRoute) return;
+
+  const basePath = getAppBasePath();
+  const cleanRoute = redirectedRoute.replace(/^\/+/, '');
+  window.history.replaceState(null, '', `${basePath}${cleanRoute}${window.location.hash}`);
+};
+
+const parseRoute = (): AppRoute => {
+  const segments = getPathSegments();
+  const routeStartIndex = getRouteStartIndex(segments);
+  const routeSegments = routeStartIndex >= 0 ? segments.slice(routeStartIndex) : [];
+  const [section, id] = routeSegments;
+
+  if (section === 'works' && id) return { view: View.READING, workId: decodeURIComponent(id) };
+  if (section === 'works') return { view: View.WORKS };
+  if (section === 'activities' && id) return { view: View.ACTIVITY_DETAIL, activityId: decodeURIComponent(id) };
+  if (section === 'activities') return { view: View.ACTIVITIES };
+
+  return { view: View.HOME };
+};
+
+const createPath = (route: AppRoute) => {
+  const basePath = getAppBasePath();
+  const path = (() => {
+    switch (route.view) {
+      case View.WORKS:
+        return 'works';
+      case View.READING:
+        return `works/${encodeURIComponent(route.workId)}`;
+      case View.ACTIVITIES:
+        return 'activities';
+      case View.ACTIVITY_DETAIL:
+        return `activities/${encodeURIComponent(route.activityId)}`;
+      case View.HOME:
+      default:
+        return '';
+    }
+  })();
+
+  return `${basePath}${path}`;
+};
 
 const App: React.FC = () => {
-  const [currentView, setCurrentView] = useState<View>(View.HOME);
-  const [readingWork, setReadingWork] = useState<LiteraryWork | null>(null);
-  const [selectedActivity, setSelectedActivity] = useState<Activity | null>(null);
+  const [route, setRoute] = useState<AppRoute>(() => {
+    consumeRedirectedRoute();
+    return parseRoute();
+  });
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
   
   // Ref to store the scroll position of the main feed
   const scrollPositionRef = useRef<number>(0);
 
+  const currentView = route.view;
+  const readingWork = route.view === View.READING
+    ? FEATURED_WORKS.find((work) => work.id === route.workId) ?? null
+    : null;
+  const selectedActivity = route.view === View.ACTIVITY_DETAIL
+    ? ACTIVITIES.find((activity) => activity.id === route.activityId) ?? null
+    : null;
+
+  useEffect(() => {
+    const handlePopState = () => setRoute(parseRoute());
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigateToRoute = (nextRoute: AppRoute, options: { replace?: boolean; scrollToTop?: boolean } = {}) => {
+    const nextPath = createPath(nextRoute);
+    const currentPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+
+    if (nextPath !== currentPath) {
+      if (options.replace) {
+        window.history.replaceState(null, '', nextPath);
+      } else {
+        window.history.pushState(null, '', nextPath);
+      }
+    }
+
+    setRoute(nextRoute);
+
+    if (options.scrollToTop) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleNavigateView = (view: View) => {
+    if (view === View.WORKS || view === View.ACTIVITIES || view === View.HOME) {
+      navigateToRoute({ view }, { scrollToTop: view !== View.HOME });
+    }
+  };
+
   const handleReadWork = (work: LiteraryWork) => {
       scrollPositionRef.current = window.scrollY;
-      setReadingWork(work);
-      setCurrentView(View.READING);
+      navigateToRoute({ view: View.READING, workId: work.id }, { scrollToTop: true });
   };
 
   const handleViewActivity = (activity: Activity) => {
       scrollPositionRef.current = window.scrollY;
-      setSelectedActivity(activity);
-      setCurrentView(View.ACTIVITY_DETAIL);
+      navigateToRoute({ view: View.ACTIVITY_DETAIL, activityId: activity.id }, { scrollToTop: true });
   };
 
   const handleBackToHome = () => {
-      setCurrentView(View.HOME);
+      navigateToRoute({ view: View.HOME });
       setTimeout(() => {
           window.scrollTo({
               top: scrollPositionRef.current,
@@ -45,8 +157,7 @@ const App: React.FC = () => {
   };
 
   const handleViewMoreWorks = () => {
-    setCurrentView(View.WORKS);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    navigateToRoute({ view: View.WORKS }, { scrollToTop: true });
   };
 
   const renderContent = () => {
@@ -86,7 +197,7 @@ const App: React.FC = () => {
       default:
         return (
           <>
-            <Hero onNavigate={setCurrentView} onJoin={() => setIsJoinModalOpen(true)} />
+            <Hero onNavigate={handleNavigateView} onJoin={() => setIsJoinModalOpen(true)} />
             <About />
             <DailyVerse />
             <Showcase onRead={handleReadWork} onViewMore={handleViewMoreWorks} />
@@ -130,7 +241,7 @@ const App: React.FC = () => {
       
       {/* Hide Navigation when reading for immersion */}
       {currentView !== View.READING && currentView !== View.ACTIVITY_DETAIL && (
-        <Navigation currentView={currentView} onChangeView={setCurrentView} />
+        <Navigation currentView={currentView} onChangeView={handleNavigateView} />
       )}
 
       <main className="flex-grow">

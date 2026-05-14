@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>正在返回草竹文学社</title>
+    <script>
+      (function () {
+        var routeKeywords = ['works', 'activities'];
+        var segments = window.location.pathname.split('/').filter(Boolean);
+        var routeStartIndex = segments.findIndex(function (segment) {
+          return routeKeywords.indexOf(segment) >= 0;
+        });
+        var baseSegments = routeStartIndex >= 0 ? segments.slice(0, routeStartIndex) : segments.slice(0, 1);
+        var routeSegments = routeStartIndex >= 0 ? segments.slice(routeStartIndex) : segments.slice(1);
+        var basePath = '/' + baseSegments.join('/') + (baseSegments.length ? '/' : '');
+        var routePath = routeSegments.join('/');
+        var redirectedRoute = routePath + window.location.search + window.location.hash;
+
+        window.location.replace(basePath + '?spa-route=' + encodeURIComponent(redirectedRoute));
+      })();
+    </script>
+  </head>
+  <body>正在返回草竹文学社...</body>
+</html>

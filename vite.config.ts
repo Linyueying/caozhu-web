@@ -10,7 +10,8 @@ export default defineConfig(({ mode }) => {
     base: './',
     define: {
       // 安全地注入环境变量，避免覆盖整个 process.env 导致 React 崩溃
-      'process.env.API_KEY': JSON.stringify(env.API_KEY)
+      'process.env.API_KEY': JSON.stringify(env.API_KEY),
+      'process.env.DEEPSEEK_API_KEY': JSON.stringify(env.DEEPSEEK_API_KEY)
     }
   };
 });
